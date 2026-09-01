@@ -2,15 +2,14 @@ import Schema from './Schema.js';
 
 class NumberSchema extends Schema {
   positive() {
-    this.predicates.push((v) => v === undefined || v === null || v > 0);
-    return this;
+    return this.addPredicate('positive', (v) => v === undefined || v === null || v > 0);
   }
 
   range(lower, upper = Number.POSITIVE_INFINITY) {
-    this.predicates.push(
+    return this.addPredicate(
+      'range',
       (v) => v === undefined || v === null || (lower <= v && v <= upper),
     );
-    return this;
   }
 
   static getTypePredicate() {

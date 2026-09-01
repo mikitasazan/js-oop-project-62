@@ -2,17 +2,21 @@ import Schema from './Schema.js';
 
 class StringSchema extends Schema {
   contains(str) {
-    this.predicates.push(
+    // Each call adds an independent required substring — `.contains('a')
+    // .contains('b')` must require both, per the repo's own test ("double
+    // contains") — so this is keyed uniquely per call, unlike minLength
+    // below which replaces on repeat.
+    return this.addPredicate(
+      Symbol('contains'),
       (v) => v === undefined || v === null || v.includes(str),
     );
-    return this;
   }
 
   minLength(len = 0) {
-    this.predicates.push(
+    return this.addPredicate(
+      'minLength',
       (v) => v === undefined || v === null || v.length >= Math.max(0, len),
     );
-    return this;
   }
 
   static getTypePredicate() {

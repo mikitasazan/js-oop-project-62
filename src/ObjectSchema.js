@@ -12,7 +12,12 @@ class ObjectSchema extends Schema {
 
     const shapeProps = Object.entries(obj).filter(([, schema]) => schema instanceof Schema);
     if (shapeProps.length > 0) {
-      this.predicates.push(
+      // Each call merges in another set of field constraints — `.shape({a})
+      // .shape({b})` must require both, per the repo's own test ("two
+      // shapes") — so this is keyed uniquely per call, unlike a threshold
+      // setter like NumberSchema#range which replaces on repeat.
+      this.addPredicate(
+        Symbol('shape'),
         (v) => v === undefined || v === null
           || shapeProps.every(([key, schema]) => schema.isValid(v[key])),
       );

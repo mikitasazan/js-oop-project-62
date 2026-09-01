@@ -182,3 +182,10 @@ test('custom validation 2', () => {
   expect(numSchema.isValid(Number.NEGATIVE_INFINITY)).toBe(false);
   expect(numSchema.isValid(NaN)).toBe(false);
 });
+
+test('a later range call replaces an earlier one', () => {
+  const relaxed = schema.range(50, 100).range(1, 10);
+
+  expect(relaxed.isValid(5)).toBe(true);
+  expect(relaxed.isValid(75)).toBe(false);
+});

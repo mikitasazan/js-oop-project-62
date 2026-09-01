@@ -122,3 +122,10 @@ test('custom validation', () => {
   expect(strSchema.isValid('H')).toBe(true);
   expect(strSchema.isValid('Hello')).toBe(true);
 });
+
+test('a later minLength call replaces an earlier one, unlike double contains', () => {
+  const relaxed = schema.minLength(10).minLength(4);
+
+  expect(relaxed.isValid('hexlet')).toBe(true);
+  expect(relaxed.isValid('hi')).toBe(false);
+});

@@ -2,10 +2,10 @@ import Schema from './Schema.js';
 
 class ArraySchema extends Schema {
   sizeof(len) {
-    this.predicates.push(
+    return this.addPredicate(
+      'sizeof',
       (v) => v === undefined || v === null || v.length === Math.max(0, len),
     );
-    return this;
   }
 
   static getTypePredicate() {

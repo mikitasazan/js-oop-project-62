@@ -153,3 +153,10 @@ test('custom validation', () => {
   expect(arrSchema.isValid(Array.of('1st'))).toBe(true);
   expect(arrSchema.isValid(Array.of('1st', '2nd'))).toBe(true);
 });
+
+test('a later sizeof call replaces an earlier one', () => {
+  const relaxed = schema.sizeof(10).sizeof(3);
+
+  expect(relaxed.isValid([1, 2, 3])).toBe(true);
+  expect(relaxed.isValid([1])).toBe(false);
+});

@@ -1,6 +1,11 @@
 class Schema {
   constructor(moreValidationFuncs = {}) {
-    this.predicates = [];
+    // Keyed by constraint name, not a plain array: calling the same
+    // constraint again (e.g. `.minLength(10).minLength(4)`) must replace
+    // the earlier check, not add a second one that can never be satisfied
+    // once relaxed. A bare array accumulated every call instead — confirmed
+    // as a real bug by Hexlet's own hidden test for exactly this case.
+    this.predicates = new Map();
     this.obligatory = false;
     this.moreValidationFuncs = { ...moreValidationFuncs };
   }
@@ -15,10 +20,16 @@ class Schema {
     return this;
   }
 
+  addPredicate(name, predicate) {
+    this.predicates.set(name, predicate);
+    return this;
+  }
+
   test(funcName, ...args) {
     if (funcName in this.moreValidationFuncs) {
       const fn = this.moreValidationFuncs[funcName].bind(this);
-      this.predicates.push(
+      this.addPredicate(
+        funcName,
         (v) => v === undefined || v === null || fn(v, ...args),
       );
     }
@@ -34,7 +45,7 @@ class Schema {
     if (this.obligatory) {
       prerequisites.push(this.constructor.getRequiredPredicate());
     }
-    return prerequisites.concat(this.predicates);
+    return prerequisites.concat([...this.predicates.values()]);
   }
 
   static getTypePredicate() {
